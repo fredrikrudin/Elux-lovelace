@@ -9,7 +9,7 @@ A Lovelace card for Home Assistant that shows the status of appliances connected
 - **Online:** the appliance shows its current state (Running, Paused, Ready to start, End of cycle and so on), plus a live countdown with the time remaining and the estimated finish time.
 - **You choose what to monitor:** pick the appliances and the entities to show for each one in the visual editor.
 
-> **Version 1.0.0.** So far the card has only been tested with a **dishwasher**.
+> **Version 1.1.0.** So far the card has only been tested with a **dishwasher**.
 > Other appliance types (washers, dryers, ovens, AC, fridges, purifiers, robot vacuums …) should
 > work, because the card only uses entities that all ha-electrolux appliances have, but they are
 > untested. Please open an issue if something looks wrong on your appliance.
@@ -94,8 +94,8 @@ ha-electrolux creates one device per appliance. The card finds these entities on
 - `sensor.*appliance_state`: the current state
 - `sensor.*time_to_end`: the remaining time (counted down live in the card)
 
-The *Electrolux Cloud* service device is ignored. The card is available in English and Swedish
-and follows the language set in Home Assistant.
+The *Electrolux Cloud* service device is ignored. The card is available in English, Swedish, German, French, Spanish, Dutch, Norwegian, Danish,
+Finnish and Polish, and follows the language set in Home Assistant (other languages fall back to English).
 
 ## Changelog
 

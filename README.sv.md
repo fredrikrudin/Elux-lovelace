@@ -9,10 +9,13 @@ Ett Lovelace-kort för Home Assistant som visar status för apparater som är an
 - **Online:** apparaten visar sin aktuella status (Kör, Pausad, Redo att starta, Klar …) och en levande nedräkning av kvarvarande tid med beräknad sluttid.
 - **Du väljer vad som ska övervakas:** välj apparater och vilka entiteter som ska visas för varje apparat i den visuella editorn.
 
-> **Version 1.0.0.** Kortet är hittills bara testat med en **diskmaskin**.
+> **Version 1.1.0.** Kortet är hittills bara testat med en **diskmaskin**.
 > Andra apparattyper (tvätt, tork, ugn, AC, kyl, luftrenare, robotdammsugare …) bör fungera,
 > eftersom kortet bara använder entiteter som alla ha-electrolux-apparater har, men de är
 > otestade. Skapa gärna ett issue om något ser fel ut för din apparat.
+
+Kortet finns på engelska, svenska, tyska, franska, spanska, nederländska, norska, danska, finska
+och polska, och följer språket som är inställt i Home Assistant (andra språk visas på engelska).
 
 ## Installation
 

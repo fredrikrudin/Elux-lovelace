@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 – 2026-11-26
+
+- New languages: German, French, Spanish, Dutch, Norwegian (Bokmål, also used for Nynorsk), Danish, Finnish and Polish
+
 ## 1.0.0 – 2026-11-26
 
 First stable release. Same as 1.0.0-beta.1, which was tested with a dishwasher.

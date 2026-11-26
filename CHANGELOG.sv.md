@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 1.1.0 – 2026-11-26
+
+- Nya språk: tyska, franska, spanska, nederländska, norska (bokmål, används även för nynorska), danska, finska och polska
+
 ## 1.0.0 – 2026-11-26
 
 Första stabila versionen. Samma som 1.0.0-beta.1, som testades med en diskmaskin.
