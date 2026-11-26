@@ -12,3 +12,4 @@ Första betan.
 - Inställningar: kompakt layout, dölj tomma värden, visa entiteter när apparaten är offline, egen offline-ikon
 - Engelska och svenska
 - Endast testad med diskmaskin
+- Tack till TTLucian/ha-electrolux och en friskrivning om att projektet inte är knutet till eller sponsrat av Electrolux

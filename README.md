@@ -101,6 +101,18 @@ and follows the language set in Home Assistant.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
+## Credits
+
+Big thanks to [TTLucian](https://github.com/TTLucian) for the
+[ha-electrolux](https://github.com/TTLucian/ha-electrolux) integration. It does all the work of talking to
+the Electrolux cloud, and this card would not exist without it. Please star and support that project.
+
+## Disclaimer
+
+This project is independent and is **not affiliated with, endorsed by or sponsored by Electrolux**
+(or AEG, Frigidaire or other Electrolux Group brands), nor by the ha-electrolux project. The brand names
+are used only to describe the appliances the card works with. All trademarks belong to their owners.
+
 ## License
 
 [CC BY-NC 4.0](LICENSE) © Fredrik Rudin. You may share and adapt the card for non-commercial use, with attribution.

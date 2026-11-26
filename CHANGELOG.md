@@ -12,3 +12,4 @@ First beta.
 - Options: compact layout, hiding empty values, showing entities while offline, a custom offline icon
 - English and Swedish
 - Tested with a dishwasher only
+- Credits to TTLucian/ha-electrolux and a disclaimer that the project is not affiliated with or sponsored by Electrolux

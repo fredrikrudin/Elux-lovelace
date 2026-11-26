@@ -39,6 +39,19 @@ devices:
       - sensor.aeg_diskmaskin_cycle_phase
 ```
 
+## Tack
+
+Stort tack till [TTLucian](https://github.com/TTLucian) för integrationen
+[ha-electrolux](https://github.com/TTLucian/ha-electrolux). Den sköter all kommunikation med Electrolux
+moln, och utan den skulle det här kortet inte finnas. Ge gärna projektet en stjärna och stöd det.
+
+## Ansvarsfriskrivning
+
+Projektet är fristående och är **inte knutet till, godkänt av eller sponsrat av Electrolux**
+(eller AEG, Frigidaire eller andra varumärken inom Electrolux-koncernen), och inte heller av
+ha-electrolux-projektet. Varumärkena används bara för att beskriva vilka apparater kortet fungerar med.
+Alla varumärken tillhör sina respektive ägare.
+
 ## Licens
 
 [CC BY-NC 4.0](LICENSE) © Fredrik Rudin. Koden är skriven med hjälp av Claude AI (Anthropic).
