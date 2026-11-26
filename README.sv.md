@@ -1,0 +1,44 @@
+# Elux Card
+
+🇬🇧 [English](README.md) · 🇸🇪 **Svenska**
+
+Ett Lovelace-kort för Home Assistant som visar status för apparater som är anslutna via integrationen
+[ha-electrolux](https://github.com/TTLucian/ha-electrolux) (Electrolux, AEG, Frigidaire m.fl.).
+
+- **Offline:** apparaten visas med en offline-ikon (standard `mdi:wifi-off`), en röd etikett *Offline* och när den senast var online.
+- **Online:** apparaten visar sin aktuella status (Kör, Pausad, Redo att starta, Klar …) och en levande nedräkning av kvarvarande tid med beräknad sluttid.
+- **Du väljer vad som ska övervakas:** välj apparater och vilka entiteter som ska visas för varje apparat i den visuella editorn.
+
+> **Status: beta (1.0.0-beta.1).** Kortet är hittills bara testat med en **diskmaskin**.
+> Andra apparattyper (tvätt, tork, ugn, AC, kyl, luftrenare, robotdammsugare …) bör fungera,
+> eftersom kortet bara använder entiteter som alla ha-electrolux-apparater har, men de är
+> otestade. Skapa gärna ett issue om något ser fel ut för din apparat.
+
+## Installation
+
+**HACS / Marketplace:** ⋮ → *Custom repositories* → lägg till `https://github.com/fredrikrudin/Elux-lovelace`
+med typen **Dashboard**, installera **Elux Card** och ladda om webbläsaren.
+
+**Manuellt:** kopiera `dist/elux-card.js` till `<config>/www/` och lägg till `/local/elux-card.js`
+som *JavaScript-modul* under **Inställningar → Instrumentpaneler → ⋮ → Resurser**.
+
+## Användning
+
+Redigera en instrumentpanel → **Lägg till kort** → sök efter **Elux Card**. I editorn kan du
+välja apparater och deras ordning, ge dem eget namn och egen ikon, och välja entiteter att övervaka
+(med förslag som går att lägga till med ett klick). Alla YAML-alternativ finns beskrivna i den
+[engelska README-filen](README.md#options).
+
+```yaml
+type: custom:elux-card
+title: Electrolux
+devices:
+  - device_id: 0123456789abcdef0123456789abcdef
+    name: Diskmaskin
+    entities:
+      - sensor.aeg_diskmaskin_cycle_phase
+```
+
+## Licens
+
+[CC BY-NC 4.0](LICENSE) © Fredrik Rudin. Koden är skriven med hjälp av Claude AI (Anthropic).

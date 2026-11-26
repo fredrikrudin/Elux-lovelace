@@ -1,0 +1,14 @@
+# Ändringslogg
+
+## 1.0.0-beta.1 – 2026-11-26
+
+Första betan.
+
+- Kort för apparater från integrationen ha-electrolux, som hittar apparaterna automatiskt
+- Offline-detektering via anslutningssensorn, med offline-ikon och tiden då apparaten senast var online
+- Apparatens status med färg för varje status; levande nedräkning av kvarvarande tid och sluttid
+- Du väljer vilka entiteter som övervakas för varje apparat, med förslag som läggs till med ett klick
+- Visuell editor: välj apparater och deras ordning, och ange namn och ikon för var och en
+- Inställningar: kompakt layout, dölj tomma värden, visa entiteter när apparaten är offline, egen offline-ikon
+- Engelska och svenska
+- Endast testad med diskmaskin

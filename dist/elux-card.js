@@ -1,0 +1,957 @@
+/**
+ * Elux Card – Lovelace card for the ha-electrolux integration
+ * https://github.com/fredrikrudin/Elux-lovelace
+ *
+ * Shows the connection status and current state of Electrolux / AEG / Frigidaire
+ * appliances added through https://github.com/TTLucian/ha-electrolux.
+ * Offline appliances get an offline icon; online appliances show their state,
+ * remaining time and any entities you pick in the editor.
+ */
+
+const CARD_VERSION = "1.0.0-beta.1";
+const INTEGRATION = "electrolux";
+
+console.info(
+  `%c ELUX-CARD %c ${CARD_VERSION} `,
+  "color:#fff;background:#041e50;font-weight:700;padding:2px 4px;border-radius:3px 0 0 3px",
+  "color:#041e50;background:#c8d4e8;font-weight:700;padding:2px 4px;border-radius:0 3px 3px 0"
+);
+
+/* ------------------------------------------------------------------ i18n -- */
+
+const STRINGS = {
+  en: {
+    offline: "Offline",
+    online: "Online",
+    remaining: "Remaining",
+    done_at: "Done",
+    last_seen: "Last online",
+    no_devices: "No Electrolux appliances found. Is the ha-electrolux integration installed?",
+    unknown_device: "Appliance not found",
+    editor_title: "Title",
+    editor_devices: "Appliances",
+    editor_devices_help:
+      "Pick the appliances to show. Leave all unticked to show every appliance automatically.",
+    editor_name: "Name (optional)",
+    editor_icon: "Icon (optional)",
+    editor_entities: "Entities to monitor",
+    editor_show_state: "Show appliance state",
+    editor_show_time: "Show remaining time",
+    editor_show_offline_entities: "Show entities while offline",
+    editor_hide_unknown: "Hide entities without a value",
+    editor_compact: "Compact layout",
+    editor_offline_icon: "Offline icon",
+    editor_options: "Options",
+    editor_suggest: "Suggested",
+  },
+  sv: {
+    offline: "Offline",
+    online: "Online",
+    remaining: "Kvar",
+    done_at: "Klar",
+    last_seen: "Senast online",
+    no_devices: "Inga Electrolux-apparater hittades. Är ha-electrolux installerad?",
+    unknown_device: "Apparaten hittades inte",
+    editor_title: "Rubrik",
+    editor_devices: "Apparater",
+    editor_devices_help:
+      "Välj vilka apparater som ska visas. Lämna alla omarkerade för att visa alla automatiskt.",
+    editor_name: "Namn (valfritt)",
+    editor_icon: "Ikon (valfritt)",
+    editor_entities: "Entiteter att övervaka",
+    editor_show_state: "Visa apparatens status",
+    editor_show_time: "Visa återstående tid",
+    editor_show_offline_entities: "Visa entiteter när offline",
+    editor_hide_unknown: "Dölj entiteter utan värde",
+    editor_compact: "Kompakt layout",
+    editor_offline_icon: "Offline-ikon",
+    editor_options: "Inställningar",
+    editor_suggest: "Förslag",
+  },
+};
+
+function t(hass, key) {
+  const lang = (hass && (hass.locale?.language || hass.language)) || "en";
+  const short = lang.split("-")[0];
+  return (STRINGS[lang] || STRINGS[short] || STRINGS.en)[key] || STRINGS.en[key] || key;
+}
+
+/* ------------------------------------------------------- appliance model -- */
+
+const TYPE_ICONS = {
+  WM: "mdi:washing-machine",
+  WD: "mdi:washing-machine",
+  TD: "mdi:tumble-dryer",
+  DW: "mdi:dishwasher",
+  OV: "mdi:stove",
+  SO: "mdi:stove",
+  HB: "mdi:stove",
+  HD: "mdi:fan",
+  AC: "mdi:air-conditioner",
+  CR: "mdi:fridge",
+  AP: "mdi:air-purifier",
+  DH: "mdi:air-humidifier",
+  RVC: "mdi:robot-vacuum",
+};
+
+const STATE_CLASS = {
+  RUNNING: "running",
+  ON: "running",
+  ACTIVE: "running",
+  CLEANING: "running",
+  PAUSED: "paused",
+  DELAYED_START: "waiting",
+  READY_TO_START: "ready",
+  END_OF_CYCLE: "done",
+  ALARM: "alarm",
+  ERROR: "alarm",
+  OFF: "idle",
+  IDLE: "idle",
+  STOPPED: "idle",
+};
+
+/** Key used by the integration: lower-cased attribute name without separators. */
+function entityKey(hass, entityId) {
+  const reg = hass.entities?.[entityId];
+  if (reg?.translation_key) return String(reg.translation_key).toLowerCase();
+  return entityId.split(".")[1].replace(/_/g, "").toLowerCase();
+}
+
+/** All appliance devices created by ha-electrolux (skips the "Electrolux Cloud" service device). */
+function findElectroluxDevices(hass) {
+  if (!hass?.entities || !hass?.devices) return [];
+  const ids = new Set();
+  for (const ent of Object.values(hass.entities)) {
+    if (ent.platform === INTEGRATION && ent.device_id) ids.add(ent.device_id);
+  }
+  return [...ids]
+    .map((id) => hass.devices[id])
+    .filter((d) => d && d.entry_type !== "service")
+    .sort((a, b) => deviceName(a).localeCompare(deviceName(b)));
+}
+
+function deviceName(device) {
+  return (device && (device.name_by_user || device.name)) || "";
+}
+
+function deviceEntities(hass, deviceId) {
+  if (!hass?.entities) return [];
+  return Object.values(hass.entities)
+    .filter((e) => e.device_id === deviceId && e.platform === INTEGRATION)
+    .map((e) => e.entity_id);
+}
+
+function applianceType(device) {
+  // ha-electrolux sets model to e.g. "Model: WM-914915144_00"
+  const m = /(?:Model:\s*)?(?:DAM_)?([A-Z]{2,3})-/.exec(device?.model || "");
+  return m ? m[1] : null;
+}
+
+/** Locate the well-known entities of one appliance. */
+function resolveAppliance(hass, deviceId) {
+  const entities = deviceEntities(hass, deviceId);
+  let connectivity = null;
+  let state = null;
+  let timeToEnd = null;
+  for (const id of entities) {
+    const domain = id.split(".")[0];
+    const key = entityKey(hass, id);
+    if (domain === "binary_sensor" && key === "connectivitystate") connectivity = id;
+    else if (domain === "sensor" && key === "appliancestate") state = id;
+    else if (domain === "binary_sensor" && key === "appliancestate" && !state) state = id;
+    else if (domain === "sensor" && key === "timetoend") timeToEnd = id;
+  }
+  if (!connectivity) {
+    connectivity =
+      entities.find(
+        (id) =>
+          id.startsWith("binary_sensor.") &&
+          hass.states[id]?.attributes?.device_class === "connectivity"
+      ) || null;
+  }
+  if (!timeToEnd) {
+    timeToEnd =
+      entities.find((id) => id.startsWith("sensor.") && entityKey(hass, id).endsWith("timetoend")) ||
+      null;
+  }
+  return { entities, connectivity, state, timeToEnd };
+}
+
+function isOffline(hass, app) {
+  if (app.connectivity) {
+    const s = hass.states[app.connectivity]?.state;
+    if (s === "off" || s === "unavailable") return true;
+    if (s === "on") return false;
+  }
+  if (app.state) {
+    const s = hass.states[app.state]?.state;
+    if (s === "unavailable") return true;
+  }
+  // Without any information we treat the appliance as online.
+  return false;
+}
+
+function isEmptyState(s) {
+  return s === undefined || s === null || s === "" || s === "unknown" || s === "unavailable";
+}
+
+/* --------------------------------------------------------------- helpers -- */
+
+function esc(str) {
+  return String(str ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+}
+
+function prettify(value) {
+  const s = String(value ?? "");
+  if (!s) return "";
+  const words = s.replace(/_/g, " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function formatState(hass, stateObj) {
+  if (!stateObj) return "";
+  try {
+    if (typeof hass.formatEntityState === "function") {
+      const out = hass.formatEntityState(stateObj);
+      // Untranslated enum values come back as-is (e.g. "READY_TO_START").
+      if (out && out === stateObj.state && /^[A-Z0-9_]+$/.test(out)) return prettify(out);
+      return out;
+    }
+  } catch (_e) {
+    /* fall through */
+  }
+  const unit = stateObj.attributes?.unit_of_measurement;
+  if (/^[A-Z0-9_]+$/.test(stateObj.state)) return prettify(stateObj.state);
+  return unit ? `${stateObj.state} ${unit}` : stateObj.state;
+}
+
+function friendlyEntityName(hass, entityId, device) {
+  const st = hass.states[entityId];
+  let name = st?.attributes?.friendly_name || entityId;
+  const dn = deviceName(device);
+  if (dn && name.toLowerCase().startsWith(dn.toLowerCase())) {
+    name = name.slice(dn.length).trim();
+  }
+  return name || st?.attributes?.friendly_name || entityId;
+}
+
+/** Remaining seconds, counted down live from when the sensor last changed. */
+function remainingSeconds(hass, entityId) {
+  const st = hass.states[entityId];
+  if (!st || isEmptyState(st.state)) return null;
+  let secs = Number(st.state);
+  if (!Number.isFinite(secs) || secs <= 0) return null;
+  const unit = st.attributes?.unit_of_measurement;
+  if (unit === "min") secs *= 60;
+  else if (unit === "h") secs *= 3600;
+  const changed = Date.parse(st.last_changed || st.last_updated || "");
+  if (Number.isFinite(changed)) {
+    secs -= Math.max(0, (Date.now() - changed) / 1000);
+  }
+  return Math.max(0, Math.round(secs));
+}
+
+function formatDuration(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  if (h > 0) return `${h} h ${String(m).padStart(2, "0")} min`;
+  return `${Math.max(m, secs > 0 ? 1 : 0)} min`;
+}
+
+function formatClock(hass, date) {
+  const lang = hass.locale?.language || hass.language || undefined;
+  try {
+    return date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  } catch (_e) {
+    return date.toTimeString().slice(0, 5);
+  }
+}
+
+function formatRelative(hass, iso) {
+  const ts = Date.parse(iso || "");
+  if (!Number.isFinite(ts)) return "";
+  const diff = Math.round((ts - Date.now()) / 1000);
+  const lang = hass.locale?.language || hass.language || "en";
+  const abs = Math.abs(diff);
+  let rtf;
+  try {
+    rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  } catch (_e) {
+    return new Date(ts).toLocaleString();
+  }
+  if (abs < 60) return rtf.format(diff, "second");
+  if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");
+  if (abs < 86400) return rtf.format(Math.round(diff / 3600), "hour");
+  return rtf.format(Math.round(diff / 86400), "day");
+}
+
+function fireEvent(node, type, detail) {
+  node.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
+}
+
+function normalizeEntityConf(e) {
+  return typeof e === "string" ? { entity: e } : e && e.entity ? e : null;
+}
+
+/* ------------------------------------------------------------------ card -- */
+
+const CARD_STYLE = `
+  :host { display: block; }
+  ha-card { overflow: hidden; }
+  .header {
+    padding: 16px 16px 0;
+    font-size: var(--ha-card-header-font-size, 22px);
+    font-weight: 400;
+    color: var(--ha-card-header-color, var(--primary-text-color));
+    line-height: 1.4;
+  }
+  .devices { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .device + .device { border-top: 1px solid var(--divider-color); padding-top: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .icon-wrap {
+    --state-color: var(--state-icon-color, var(--paper-item-icon-color, #44739e));
+    flex: none; width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--state-color) 18%, transparent);
+    color: var(--state-color);
+  }
+  .compact .icon-wrap { width: 34px; height: 34px; }
+  .compact .icon-wrap ha-icon { --mdc-icon-size: 20px; }
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .secondary { color: var(--secondary-text-color); font-size: 13px; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip {
+    flex: none; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 12px;
+    background: color-mix(in srgb, var(--state-color) 18%, transparent);
+    color: var(--state-color); white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .s-running { --state-color: var(--success-color, #43a047); }
+  .s-paused  { --state-color: var(--warning-color, #ffa600); }
+  .s-waiting { --state-color: var(--info-color, #039be5); }
+  .s-ready   { --state-color: var(--info-color, #039be5); }
+  .s-done    { --state-color: var(--primary-color, #03a9f4); }
+  .s-alarm   { --state-color: var(--error-color, #db4437); }
+  .s-idle    { --state-color: var(--disabled-text-color, #9e9e9e); }
+  .s-online  { --state-color: var(--state-icon-color, #44739e); }
+  .s-offline { --state-color: var(--error-color, #db4437); }
+  .progress { height: 4px; border-radius: 2px; margin: 10px 0 2px 54px;
+    background: var(--divider-color); overflow: hidden; }
+  .compact .progress { margin-left: 46px; }
+  .progress > div { height: 100%; background: var(--state-color, var(--primary-color)); transition: width 1s; }
+  .entities { margin: 8px 0 0 54px; display: flex; flex-direction: column; }
+  .compact .entities { margin-left: 46px; margin-top: 4px; }
+  .entity { display: flex; align-items: center; gap: 10px; padding: 4px 0; cursor: pointer; min-height: 28px; }
+  .entity ha-state-icon, .entity ha-icon { color: var(--state-icon-color, #44739e); --mdc-icon-size: 20px; flex: none; }
+  .entity .ename { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entity .evalue { color: var(--primary-text-color); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .entity.dim { opacity: 0.55; }
+  .offline .entities { opacity: 0.5; }
+  .empty { padding: 16px; color: var(--secondary-text-color); }
+  .warning { padding: 8px 16px; color: var(--error-color); }
+`;
+
+class EluxCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._signature = "";
+    this._timer = null;
+  }
+
+  static getConfigElement() {
+    return document.createElement("elux-card-editor");
+  }
+
+  static getStubConfig(hass) {
+    const devices = findElectroluxDevices(hass);
+    return {
+      title: "Electrolux",
+      devices: devices.slice(0, 2).map((d) => ({ device_id: d.id, entities: [] })),
+    };
+  }
+
+  setConfig(config) {
+    if (!config) throw new Error("Invalid configuration");
+    if (config.devices && !Array.isArray(config.devices)) {
+      throw new Error("'devices' must be a list");
+    }
+    this._config = {
+      show_state: true,
+      show_time_to_end: true,
+      show_entities_when_offline: false,
+      hide_unknown: false,
+      compact: false,
+      offline_icon: "mdi:wifi-off",
+      ...config,
+    };
+    this._signature = "";
+    if (this._hass) this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    const sig = this._computeSignature();
+    if (sig !== this._signature) {
+      this._signature = sig;
+      this._render();
+    }
+  }
+
+  connectedCallback() {
+    // Tick once a minute so the countdown stays live between state updates.
+    this._timer = setInterval(() => {
+      if (this._hasRunningTimer) this._render();
+    }, 30000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
+    this._timer = null;
+  }
+
+  getCardSize() {
+    const n = this._deviceConfigs().length || 1;
+    return 1 + n * 2;
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 6 };
+  }
+
+  /* -------- config resolution -------- */
+
+  _deviceConfigs() {
+    const hass = this._hass;
+    if (!hass || !this._config) return [];
+    const conf = this._config;
+    if (Array.isArray(conf.devices) && conf.devices.length) {
+      return conf.devices.map((d) => (typeof d === "string" ? { device_id: d } : d || {}));
+    }
+    return findElectroluxDevices(hass).map((d) => ({ device_id: d.id }));
+  }
+
+  _computeSignature() {
+    const hass = this._hass;
+    if (!hass || !this._config) return "";
+    const parts = [hass.locale?.language || hass.language, hass.themes?.darkMode];
+    for (const dc of this._deviceConfigs()) {
+      const app = resolveAppliance(hass, dc.device_id);
+      parts.push(dc.device_id, deviceName(hass.devices?.[dc.device_id]));
+      const ids = [app.connectivity, app.state, app.timeToEnd];
+      for (const e of dc.entities || []) {
+        const n = normalizeEntityConf(e);
+        if (n) ids.push(n.entity);
+      }
+      for (const id of ids) {
+        if (!id) continue;
+        const s = hass.states[id];
+        parts.push(id, s?.state, s?.last_changed);
+      }
+    }
+    return parts.join("|");
+  }
+
+  /* -------- rendering -------- */
+
+  _render() {
+    const hass = this._hass;
+    const conf = this._config;
+    if (!hass || !conf) return;
+
+    const devices = this._deviceConfigs();
+    this._hasRunningTimer = false;
+
+    let body;
+    if (!devices.length) {
+      body = `<div class="empty">${esc(t(hass, "no_devices"))}</div>`;
+    } else {
+      body = `<div class="devices ${conf.compact ? "compact" : ""}">${devices
+        .map((dc) => this._renderDevice(dc))
+        .join("")}</div>`;
+    }
+
+    this.shadowRoot.innerHTML = `
+      <style>${CARD_STYLE}</style>
+      <ha-card>
+        ${conf.title ? `<div class="header">${esc(conf.title)}</div>` : ""}
+        ${body}
+      </ha-card>`;
+
+    // Set properties that cannot be expressed as attributes.
+    this.shadowRoot.querySelectorAll("ha-state-icon").forEach((el) => {
+      el.hass = hass;
+      el.stateObj = hass.states[el.dataset.entity];
+    });
+    this.shadowRoot.querySelectorAll("[data-more-info]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const id = el.dataset.moreInfo;
+        if (id) fireEvent(this, "hass-more-info", { entityId: id });
+      });
+    });
+  }
+
+  _renderDevice(dc) {
+    const hass = this._hass;
+    const conf = this._config;
+    const device = hass.devices?.[dc.device_id];
+    if (!device) {
+      return `<div class="device"><div class="warning">${esc(t(hass, "unknown_device"))}: ${esc(
+        dc.device_id
+      )}</div></div>`;
+    }
+    const app = resolveAppliance(hass, dc.device_id);
+    const offline = isOffline(hass, app);
+    const name = dc.name || deviceName(device);
+    const typeIcon = dc.icon || TYPE_ICONS[applianceType(device)] || "mdi:home-automation";
+    const showState = dc.show_state ?? conf.show_state;
+    const showTime = dc.show_time_to_end ?? conf.show_time_to_end;
+
+    let stateClass = "online";
+    let chip = "";
+    let secondary = "";
+    let progress = "";
+    const tapEntity = app.state || app.connectivity || "";
+
+    if (offline) {
+      stateClass = "offline";
+      chip = t(hass, "offline");
+      const since = app.connectivity && hass.states[app.connectivity]?.last_changed;
+      if (since) secondary = `${t(hass, "last_seen")} ${formatRelative(hass, since)}`;
+    } else {
+      const st = app.state ? hass.states[app.state] : null;
+      if (showState && st && !isEmptyState(st.state)) {
+        const norm = String(st.state).toUpperCase().replace(/\s+/g, "_");
+        stateClass = STATE_CLASS[norm] || "online";
+        chip = formatState(hass, st);
+      } else {
+        chip = t(hass, "online");
+      }
+      if (showTime && app.timeToEnd) {
+        const secs = remainingSeconds(hass, app.timeToEnd);
+        if (secs !== null && secs > 0) {
+          this._hasRunningTimer = true;
+          const end = new Date(Date.now() + secs * 1000);
+          secondary = `${t(hass, "remaining")} ${formatDuration(secs)} · ${t(
+            hass,
+            "done_at"
+          )} ${formatClock(hass, end)}`;
+          const total = Number(dc.total_seconds) || null;
+          if (total) {
+            const pct = Math.min(100, Math.max(0, 100 - (secs / total) * 100));
+            progress = `<div class="progress"><div style="width:${pct.toFixed(1)}%"></div></div>`;
+          }
+        }
+      }
+    }
+
+    const icon = offline ? dc.offline_icon || conf.offline_icon : typeIcon;
+    const showEntities = !offline || (dc.show_entities_when_offline ?? conf.show_entities_when_offline);
+    const entities = showEntities ? this._renderEntities(dc, device) : "";
+
+    return `
+      <div class="device s-${stateClass} ${offline ? "offline" : ""}">
+        <div class="row" data-more-info="${esc(tapEntity)}">
+          <div class="icon-wrap"><ha-icon icon="${esc(icon)}"></ha-icon></div>
+          <div class="info">
+            <div class="name">${esc(name)}</div>
+            ${secondary && !conf.compact ? `<div class="secondary">${esc(secondary)}</div>` : ""}
+          </div>
+          ${chip ? `<div class="chip" title="${esc(chip)}">${esc(chip)}</div>` : ""}
+        </div>
+        ${secondary && conf.compact ? `<div class="secondary" style="margin-left:46px">${esc(secondary)}</div>` : ""}
+        ${progress}
+        ${entities}
+      </div>`;
+  }
+
+  _renderEntities(dc, device) {
+    const hass = this._hass;
+    const hideUnknown = dc.hide_unknown ?? this._config.hide_unknown;
+    const rows = [];
+    for (const raw of dc.entities || []) {
+      const ec = normalizeEntityConf(raw);
+      if (!ec) continue;
+      const st = hass.states[ec.entity];
+      if (!st) {
+        rows.push(
+          `<div class="entity dim"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span class="ename">${esc(
+            ec.entity
+          )}</span></div>`
+        );
+        continue;
+      }
+      const empty = isEmptyState(st.state);
+      if (empty && hideUnknown) continue;
+      const name = ec.name || friendlyEntityName(hass, ec.entity, device);
+      const value = empty ? "–" : formatState(hass, st);
+      const iconEl = ec.icon
+        ? `<ha-icon icon="${esc(ec.icon)}"></ha-icon>`
+        : `<ha-state-icon data-entity="${esc(ec.entity)}"></ha-state-icon>`;
+      rows.push(`
+        <div class="entity ${empty ? "dim" : ""}" data-more-info="${esc(ec.entity)}">
+          ${iconEl}
+          <span class="ename">${esc(name)}</span>
+          <span class="evalue">${esc(value)}</span>
+        </div>`);
+    }
+    return rows.length ? `<div class="entities">${rows.join("")}</div>` : "";
+  }
+}
+
+/* ---------------------------------------------------------------- editor -- */
+
+const EDITOR_STYLE = `
+  :host { display: block; }
+  .section { margin-top: 16px; }
+  .section-title { font-weight: 500; margin-bottom: 4px; }
+  .help { color: var(--secondary-text-color); font-size: 13px; margin-bottom: 8px; }
+  .device { border: 1px solid var(--divider-color); border-radius: 8px; margin-bottom: 8px; }
+  .device-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+  .device-head label { flex: 1; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .device-head .model { color: var(--secondary-text-color); font-size: 12px; }
+  .device-head input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--primary-color); cursor: pointer; }
+  .move { display: flex; gap: 2px; }
+  .move button {
+    border: none; background: none; cursor: pointer; color: var(--secondary-text-color);
+    padding: 4px; border-radius: 50%; font-size: 16px; line-height: 1;
+  }
+  .move button:hover { background: var(--secondary-background-color); }
+  .move button[disabled] { opacity: 0.3; cursor: default; }
+  .device-body { padding: 0 12px 12px; }
+  .suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; align-items: center; font-size: 12px;
+    color: var(--secondary-text-color); }
+  .suggest button {
+    border: 1px solid var(--divider-color); background: var(--card-background-color);
+    color: var(--primary-text-color); border-radius: 12px; padding: 2px 10px; cursor: pointer; font-size: 12px;
+  }
+  .suggest button:hover { border-color: var(--primary-color); }
+`;
+
+// Entity keys worth offering as one-click suggestions.
+const SUGGESTED_KEYS = [
+  "cyclephase",
+  "cyclesubphase",
+  "program",
+  "processphase",
+  "timetoend",
+  "runningtime",
+  "starttime",
+  "doorstate",
+  "dooropen",
+  "displaytemperaturec",
+  "targettemperaturec",
+  "ambienttemperaturec",
+  "displayfoodprobetemperaturec",
+  "waterfilterstate",
+  "airfilterstate",
+  "filterstate",
+  "pm25",
+  "humidity",
+  "temperature",
+  "batterystatus",
+  "alerts",
+];
+
+class EluxCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._built = false;
+  }
+
+  async connectedCallback() {
+    await this._loadComponents();
+    this._build();
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    if (this._built) this._build();
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (first && this._built) this._build();
+    this.shadowRoot.querySelectorAll("ha-form").forEach((f) => (f.hass = hass));
+  }
+
+  /** Make sure ha-form and the selectors are loaded (they are lazy in HA). */
+  async _loadComponents() {
+    if (customElements.get("ha-form") && customElements.get("ha-selector-entity")) return;
+    try {
+      const helpers = await window.loadCardHelpers?.();
+      if (helpers) {
+        const c = await helpers.createCardElement({ type: "entities", entities: [] });
+        await c?.constructor?.getConfigElement?.();
+      }
+    } catch (_e) {
+      /* ignore – best effort */
+    }
+    await Promise.race([
+      customElements.whenDefined("ha-form"),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
+  }
+
+  _emit() {
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  _selectedDevices() {
+    return Array.isArray(this._config?.devices)
+      ? this._config.devices.map((d) => (typeof d === "string" ? { device_id: d } : { ...d }))
+      : [];
+  }
+
+  _setDevices(list) {
+    this._config = { ...this._config, devices: list };
+    this._emit();
+    this._build();
+  }
+
+  _build() {
+    if (!this._hass || !this._config) return;
+    this._built = true;
+    const hass = this._hass;
+    const root = this.shadowRoot;
+    root.innerHTML = `<style>${EDITOR_STYLE}</style>`;
+
+    /* general options */
+    const general = document.createElement("ha-form");
+    general.hass = hass;
+    general.data = {
+      title: this._config.title ?? "",
+      compact: this._config.compact ?? false,
+      show_state: this._config.show_state ?? true,
+      show_time_to_end: this._config.show_time_to_end ?? true,
+      show_entities_when_offline: this._config.show_entities_when_offline ?? false,
+      hide_unknown: this._config.hide_unknown ?? false,
+      offline_icon: this._config.offline_icon ?? "mdi:wifi-off",
+    };
+    general.schema = [
+      { name: "title", selector: { text: {} } },
+      {
+        type: "expandable",
+        name: "",
+        title: t(hass, "editor_options"),
+        schema: [
+          {
+            type: "grid",
+            name: "",
+            schema: [
+              { name: "show_state", selector: { boolean: {} } },
+              { name: "show_time_to_end", selector: { boolean: {} } },
+              { name: "show_entities_when_offline", selector: { boolean: {} } },
+              { name: "hide_unknown", selector: { boolean: {} } },
+              { name: "compact", selector: { boolean: {} } },
+              { name: "offline_icon", selector: { icon: {} } },
+            ],
+          },
+        ],
+      },
+    ];
+    general.computeLabel = (s) =>
+      ({
+        title: t(hass, "editor_title"),
+        show_state: t(hass, "editor_show_state"),
+        show_time_to_end: t(hass, "editor_show_time"),
+        show_entities_when_offline: t(hass, "editor_show_offline_entities"),
+        hide_unknown: t(hass, "editor_hide_unknown"),
+        compact: t(hass, "editor_compact"),
+        offline_icon: t(hass, "editor_offline_icon"),
+      })[s.name] || s.name;
+    general.addEventListener("value-changed", (ev) => {
+      ev.stopPropagation();
+      const v = ev.detail.value;
+      const next = { ...this._config };
+      for (const k of Object.keys(v)) {
+        if (k === "title" && !v.title) delete next.title;
+        else next[k] = v[k];
+      }
+      this._config = next;
+      this._emit();
+    });
+    root.appendChild(general);
+
+    /* appliances */
+    const section = document.createElement("div");
+    section.className = "section";
+    section.innerHTML = `<div class="section-title">${esc(t(hass, "editor_devices"))}</div>
+      <div class="help">${esc(t(hass, "editor_devices_help"))}</div>`;
+    root.appendChild(section);
+
+    const selected = this._selectedDevices();
+    const all = findElectroluxDevices(hass);
+    // Selected devices first (in configured order), then the rest.
+    const ordered = [
+      ...selected.map((s) => all.find((d) => d.id === s.device_id) || { id: s.device_id, name: s.device_id }),
+      ...all.filter((d) => !selected.some((s) => s.device_id === d.id)),
+    ];
+
+    if (!ordered.length) {
+      const p = document.createElement("div");
+      p.className = "help";
+      p.textContent = t(hass, "no_devices");
+      section.appendChild(p);
+      return;
+    }
+
+    ordered.forEach((device) => {
+      const idx = selected.findIndex((s) => s.device_id === device.id);
+      const conf = idx >= 0 ? selected[idx] : null;
+      section.appendChild(this._buildDevice(device, conf, idx, selected));
+    });
+  }
+
+  _buildDevice(device, conf, idx, selected) {
+    const hass = this._hass;
+    const wrap = document.createElement("div");
+    wrap.className = "device";
+    const type = applianceType(device);
+    const icon = TYPE_ICONS[type] || "mdi:home-automation";
+
+    const head = document.createElement("div");
+    head.className = "device-head";
+    head.innerHTML = `
+      <label>
+        <input type="checkbox" ${conf ? "checked" : ""}>
+        <ha-icon icon="${esc(icon)}"></ha-icon>
+        <span>${esc(deviceName(device))} <span class="model">${esc(type || "")}</span></span>
+      </label>
+      ${
+        conf
+          ? `<div class="move">
+               <button class="up" title="Up" ${idx === 0 ? "disabled" : ""}>▲</button>
+               <button class="down" title="Down" ${idx === selected.length - 1 ? "disabled" : ""}>▼</button>
+             </div>`
+          : ""
+      }`;
+    wrap.appendChild(head);
+
+    head.querySelector("input").addEventListener("change", (ev) => {
+      const list = this._selectedDevices();
+      if (ev.target.checked) list.push({ device_id: device.id, entities: [] });
+      else list.splice(list.findIndex((s) => s.device_id === device.id), 1);
+      this._setDevices(list);
+    });
+    head.querySelector(".up")?.addEventListener("click", () => {
+      const list = this._selectedDevices();
+      [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+      this._setDevices(list);
+    });
+    head.querySelector(".down")?.addEventListener("click", () => {
+      const list = this._selectedDevices();
+      [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+      this._setDevices(list);
+    });
+
+    if (!conf) return wrap;
+
+    const body = document.createElement("div");
+    body.className = "device-body";
+    const app = resolveAppliance(hass, device.id);
+    const available = app.entities;
+    const chosen = (conf.entities || []).map(normalizeEntityConf).filter(Boolean);
+    const chosenIds = chosen.map((e) => e.entity);
+
+    // One-click suggestions for common entities not yet added.
+    const suggestions = available.filter(
+      (id) =>
+        !chosenIds.includes(id) &&
+        SUGGESTED_KEYS.includes(entityKey(hass, id)) &&
+        id !== app.timeToEnd &&
+        !id.startsWith("button.")
+    );
+    if (suggestions.length) {
+      const sug = document.createElement("div");
+      sug.className = "suggest";
+      sug.innerHTML = `<span>${esc(t(hass, "editor_suggest"))}:</span>`;
+      suggestions.slice(0, 8).forEach((id) => {
+        const b = document.createElement("button");
+        b.textContent = friendlyEntityName(hass, id, device);
+        b.addEventListener("click", () => {
+          const list = this._selectedDevices();
+          const d = list[idx];
+          d.entities = [...(d.entities || []), id];
+          this._setDevices(list);
+        });
+        sug.appendChild(b);
+      });
+      body.appendChild(sug);
+    }
+
+    const form = document.createElement("ha-form");
+    form.hass = hass;
+    // Entities configured as objects (with name/icon overrides) are kept as-is.
+    const objectConf = Object.fromEntries(
+      chosen.filter((e) => Object.keys(e).length > 1).map((e) => [e.entity, e])
+    );
+    form.data = {
+      name: conf.name ?? "",
+      icon: conf.icon ?? "",
+      entities: chosenIds,
+    };
+    form.schema = [
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "name", selector: { text: {} } },
+          { name: "icon", selector: { icon: {} } },
+        ],
+      },
+      {
+        name: "entities",
+        selector: { entity: { multiple: true, include_entities: available } },
+      },
+    ];
+    form.computeLabel = (s) =>
+      ({
+        name: t(hass, "editor_name"),
+        icon: t(hass, "editor_icon"),
+        entities: t(hass, "editor_entities"),
+      })[s.name] || s.name;
+    form.addEventListener("value-changed", (ev) => {
+      ev.stopPropagation();
+      const v = ev.detail.value;
+      const list = this._selectedDevices();
+      const d = { ...list[idx] };
+      if (v.name) d.name = v.name;
+      else delete d.name;
+      if (v.icon) d.icon = v.icon;
+      else delete d.icon;
+      const prevCount = (d.entities || []).length;
+      d.entities = (v.entities || []).map((id) => objectConf[id] || id);
+      list[idx] = d;
+      this._config = { ...this._config, devices: list };
+      this._emit();
+      // Rebuild only when the entity list changed (keeps focus while typing names).
+      if (d.entities.length !== prevCount) this._build();
+    });
+    body.appendChild(form);
+    wrap.appendChild(body);
+    return wrap;
+  }
+}
+
+/* ---------------------------------------------------------- registration -- */
+
+if (!customElements.get("elux-card")) customElements.define("elux-card", EluxCard);
+if (!customElements.get("elux-card-editor")) customElements.define("elux-card-editor", EluxCardEditor);
+
+window.customCards = window.customCards || [];
+if (!window.customCards.some((c) => c.type === "elux-card")) {
+  window.customCards.push({
+    type: "elux-card",
+    name: "Elux Card",
+    description: "Status of Electrolux / AEG appliances from the ha-electrolux integration.",
+    preview: true,
+    documentationURL: "https://github.com/fredrikrudin/Elux-lovelace",
+  });
+}
