@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 – 2026-11-26
+
+First stable release. Same as 1.0.0-beta.1, which was tested with a dishwasher.
+
 ## 1.0.0-beta.1 – 2026-11-26
 
 First beta.

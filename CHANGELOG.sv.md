@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 1.0.0 – 2026-11-26
+
+Första stabila versionen. Samma som 1.0.0-beta.1, som testades med en diskmaskin.
+
 ## 1.0.0-beta.1 – 2026-11-26
 
 Första betan.

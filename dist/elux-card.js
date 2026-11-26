@@ -8,7 +8,7 @@
  * remaining time and any entities you pick in the editor.
  */
 
-const CARD_VERSION = "1.0.0-beta.1";
+const CARD_VERSION = "1.0.0";
 const INTEGRATION = "electrolux";
 
 console.info(
