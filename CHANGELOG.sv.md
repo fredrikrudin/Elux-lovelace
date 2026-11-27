@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 1.2.0 – 2026-11-27
+
+- Nytt kort: **Elux Mini Status Card** (`custom:elux-mini-card`). Visar bara apparater där något pågår och döljer sig när inget händer
+- I minikortet väljer du vad som visas: status, återstående tid, sluttid, temperatur och fel (problem-sensorer och larmlista), samt namn och ikon
+- I minikortet väljer du vilka statusar som räknas som inaktiva och om apparater som är offline ska tas med
+- Rättning: numeriska värden som temperaturer behåller sin enhet i äldre versioner av Home Assistant
+
 ## 1.1.0 – 2026-11-26
 
 - Nya språk: tyska, franska, spanska, nederländska, norska (bokmål, används även för nynorska), danska, finska och polska

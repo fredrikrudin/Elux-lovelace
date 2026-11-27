@@ -9,7 +9,7 @@ Ett Lovelace-kort för Home Assistant som visar status för apparater som är an
 - **Online:** apparaten visar sin aktuella status (Kör, Pausad, Redo att starta, Klar …) och en levande nedräkning av kvarvarande tid med beräknad sluttid.
 - **Du väljer vad som ska övervakas:** välj apparater och vilka entiteter som ska visas för varje apparat i den visuella editorn.
 
-> **Version 1.1.0.** Kortet är hittills bara testat med en **diskmaskin**.
+> **Version 1.2.0.** Kortet är hittills bara testat med en **diskmaskin**.
 > Andra apparattyper (tvätt, tork, ugn, AC, kyl, luftrenare, robotdammsugare …) bör fungera,
 > eftersom kortet bara använder entiteter som alla ha-electrolux-apparater har, men de är
 > otestade. Skapa gärna ett issue om något ser fel ut för din apparat.
@@ -40,6 +40,25 @@ devices:
     name: Diskmaskin
     entities:
       - sensor.aeg_diskmaskin_cycle_phase
+```
+
+## Minikort för status
+
+`custom:elux-mini-card` är ett kompakt kort som **bara visar apparater där något pågår** (kör, pausad, klar,
+fel …), en rad per apparat. När alla apparater är avstängda eller inaktiva döljer sig kortet. När du redigerar
+instrumentpanelen syns det ändå, med texten "Inga aktiva apparater".
+
+Du väljer vad varje rad visar: status, återstående tid (med eller utan sluttid), temperatur och fel. Fel
+hämtas från apparatens problem-sensorer (t.ex. *salt saknas* eller *spolglans låg* på en diskmaskin) och från
+integrationens lista med larm. Alla inställningar finns i editorn och beskrivs i den
+[engelska README-filen](README.md#mini-status-card).
+
+```yaml
+type: custom:elux-mini-card
+show_time_to_end: true
+show_done_at: true
+show_temperature: true
+show_errors: true
 ```
 
 ## Tack

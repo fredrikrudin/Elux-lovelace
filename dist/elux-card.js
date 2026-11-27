@@ -8,7 +8,7 @@
  * remaining time and any entities you pick in the editor.
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 const INTEGRATION = "electrolux";
 
 console.info(
@@ -43,6 +43,18 @@ const STRINGS = {
     editor_offline_icon: "Offline icon",
     editor_options: "Options",
     editor_suggest: "Suggested",
+    mini_none: "No active appliances",
+    editor_mini_devices: "Appliances (empty = all)",
+    editor_show_when: "Show the card",
+    editor_when_active: "Only when something is going on",
+    editor_when_always: "Always",
+    editor_show_done_at: "Show finish time",
+    editor_show_temperature: "Show temperature",
+    editor_show_errors: "Show errors",
+    editor_show_offline: "Show offline appliances",
+    editor_show_name: "Show name",
+    editor_show_icon: "Show icon",
+    editor_hide_states: "States that count as inactive",
   },
   sv: {
     offline: "Offline",
@@ -67,6 +79,18 @@ const STRINGS = {
     editor_offline_icon: "Offline-ikon",
     editor_options: "Inställningar",
     editor_suggest: "Förslag",
+    mini_none: "Inga aktiva apparater",
+    editor_mini_devices: "Apparater (tomt = alla)",
+    editor_show_when: "Visa kortet",
+    editor_when_active: "Bara när något pågår",
+    editor_when_always: "Alltid",
+    editor_show_done_at: "Visa sluttid",
+    editor_show_temperature: "Visa temperatur",
+    editor_show_errors: "Visa fel",
+    editor_show_offline: "Visa apparater som är offline",
+    editor_show_name: "Visa namn",
+    editor_show_icon: "Visa ikon",
+    editor_hide_states: "Statusar som räknas som inaktiva",
   },
   de: {
     offline: "Offline",
@@ -90,6 +114,18 @@ const STRINGS = {
     editor_offline_icon: "Offline-Symbol",
     editor_options: "Optionen",
     editor_suggest: "Vorschläge",
+    mini_none: "Keine aktiven Geräte",
+    editor_mini_devices: "Geräte (leer = alle)",
+    editor_show_when: "Karte anzeigen",
+    editor_when_active: "Nur wenn etwas läuft",
+    editor_when_always: "Immer",
+    editor_show_done_at: "Endzeit anzeigen",
+    editor_show_temperature: "Temperatur anzeigen",
+    editor_show_errors: "Fehler anzeigen",
+    editor_show_offline: "Offline-Geräte anzeigen",
+    editor_show_name: "Name anzeigen",
+    editor_show_icon: "Symbol anzeigen",
+    editor_hide_states: "Status, die als inaktiv gelten",
   },
   fr: {
     offline: "Hors ligne",
@@ -113,6 +149,18 @@ const STRINGS = {
     editor_offline_icon: "Icône hors ligne",
     editor_options: "Options",
     editor_suggest: "Suggestions",
+    mini_none: "Aucun appareil actif",
+    editor_mini_devices: "Appareils (vide = tous)",
+    editor_show_when: "Afficher la carte",
+    editor_when_active: "Seulement quand il se passe quelque chose",
+    editor_when_always: "Toujours",
+    editor_show_done_at: "Afficher l'heure de fin",
+    editor_show_temperature: "Afficher la température",
+    editor_show_errors: "Afficher les erreurs",
+    editor_show_offline: "Afficher les appareils hors ligne",
+    editor_show_name: "Afficher le nom",
+    editor_show_icon: "Afficher l'icône",
+    editor_hide_states: "États considérés comme inactifs",
   },
   es: {
     offline: "Sin conexión",
@@ -136,6 +184,18 @@ const STRINGS = {
     editor_offline_icon: "Icono sin conexión",
     editor_options: "Opciones",
     editor_suggest: "Sugerencias",
+    mini_none: "No hay electrodomésticos activos",
+    editor_mini_devices: "Electrodomésticos (vacío = todos)",
+    editor_show_when: "Mostrar la tarjeta",
+    editor_when_active: "Solo cuando hay actividad",
+    editor_when_always: "Siempre",
+    editor_show_done_at: "Mostrar la hora de fin",
+    editor_show_temperature: "Mostrar la temperatura",
+    editor_show_errors: "Mostrar errores",
+    editor_show_offline: "Mostrar electrodomésticos sin conexión",
+    editor_show_name: "Mostrar el nombre",
+    editor_show_icon: "Mostrar el icono",
+    editor_hide_states: "Estados que cuentan como inactivos",
   },
   nl: {
     offline: "Offline",
@@ -159,6 +219,18 @@ const STRINGS = {
     editor_offline_icon: "Offline-pictogram",
     editor_options: "Opties",
     editor_suggest: "Suggesties",
+    mini_none: "Geen actieve apparaten",
+    editor_mini_devices: "Apparaten (leeg = alle)",
+    editor_show_when: "Kaart tonen",
+    editor_when_active: "Alleen als er iets gebeurt",
+    editor_when_always: "Altijd",
+    editor_show_done_at: "Eindtijd tonen",
+    editor_show_temperature: "Temperatuur tonen",
+    editor_show_errors: "Fouten tonen",
+    editor_show_offline: "Offline apparaten tonen",
+    editor_show_name: "Naam tonen",
+    editor_show_icon: "Pictogram tonen",
+    editor_hide_states: "Statussen die als inactief gelden",
   },
   nb: {
     offline: "Frakoblet",
@@ -182,6 +254,18 @@ const STRINGS = {
     editor_offline_icon: "Ikon for frakoblet",
     editor_options: "Innstillinger",
     editor_suggest: "Forslag",
+    mini_none: "Ingen aktive apparater",
+    editor_mini_devices: "Apparater (tomt = alle)",
+    editor_show_when: "Vis kortet",
+    editor_when_active: "Bare når noe pågår",
+    editor_when_always: "Alltid",
+    editor_show_done_at: "Vis sluttid",
+    editor_show_temperature: "Vis temperatur",
+    editor_show_errors: "Vis feil",
+    editor_show_offline: "Vis frakoblede apparater",
+    editor_show_name: "Vis navn",
+    editor_show_icon: "Vis ikon",
+    editor_hide_states: "Statuser som regnes som inaktive",
   },
   da: {
     offline: "Offline",
@@ -205,6 +289,18 @@ const STRINGS = {
     editor_offline_icon: "Offline-ikon",
     editor_options: "Indstillinger",
     editor_suggest: "Forslag",
+    mini_none: "Ingen aktive apparater",
+    editor_mini_devices: "Apparater (tom = alle)",
+    editor_show_when: "Vis kortet",
+    editor_when_active: "Kun når der sker noget",
+    editor_when_always: "Altid",
+    editor_show_done_at: "Vis sluttidspunkt",
+    editor_show_temperature: "Vis temperatur",
+    editor_show_errors: "Vis fejl",
+    editor_show_offline: "Vis offline-apparater",
+    editor_show_name: "Vis navn",
+    editor_show_icon: "Vis ikon",
+    editor_hide_states: "Statusser der tæller som inaktive",
   },
   fi: {
     offline: "Offline",
@@ -228,6 +324,18 @@ const STRINGS = {
     editor_offline_icon: "Offline-kuvake",
     editor_options: "Asetukset",
     editor_suggest: "Ehdotukset",
+    mini_none: "Ei aktiivisia laitteita",
+    editor_mini_devices: "Laitteet (tyhjä = kaikki)",
+    editor_show_when: "Näytä kortti",
+    editor_when_active: "Vain kun jotain on käynnissä",
+    editor_when_always: "Aina",
+    editor_show_done_at: "Näytä valmistumisaika",
+    editor_show_temperature: "Näytä lämpötila",
+    editor_show_errors: "Näytä virheet",
+    editor_show_offline: "Näytä offline-laitteet",
+    editor_show_name: "Näytä nimi",
+    editor_show_icon: "Näytä kuvake",
+    editor_hide_states: "Tilat, jotka lasketaan passiivisiksi",
   },
   pl: {
     offline: "Offline",
@@ -251,6 +359,18 @@ const STRINGS = {
     editor_offline_icon: "Ikona offline",
     editor_options: "Opcje",
     editor_suggest: "Sugestie",
+    mini_none: "Brak aktywnych urządzeń",
+    editor_mini_devices: "Urządzenia (puste = wszystkie)",
+    editor_show_when: "Pokaż kartę",
+    editor_when_active: "Tylko gdy coś się dzieje",
+    editor_when_always: "Zawsze",
+    editor_show_done_at: "Pokaż godzinę zakończenia",
+    editor_show_temperature: "Pokaż temperaturę",
+    editor_show_errors: "Pokaż błędy",
+    editor_show_offline: "Pokaż urządzenia offline",
+    editor_show_name: "Pokaż nazwę",
+    editor_show_icon: "Pokaż ikonę",
+    editor_hide_states: "Stany uznawane za nieaktywne",
   },
 };
 
@@ -399,20 +519,25 @@ function prettify(value) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Raw upper-case enum such as READY_TO_START (but not a plain number). */
+function isEnumValue(v) {
+  return /^[A-Z0-9_]+$/.test(v) && /[A-Z]/.test(v);
+}
+
 function formatState(hass, stateObj) {
   if (!stateObj) return "";
   try {
     if (typeof hass.formatEntityState === "function") {
       const out = hass.formatEntityState(stateObj);
       // Untranslated enum values come back as-is (e.g. "READY_TO_START").
-      if (out && out === stateObj.state && /^[A-Z0-9_]+$/.test(out)) return prettify(out);
+      if (out && out === stateObj.state && isEnumValue(out)) return prettify(out);
       return out;
     }
   } catch (_e) {
     /* fall through */
   }
   const unit = stateObj.attributes?.unit_of_measurement;
-  if (/^[A-Z0-9_]+$/.test(stateObj.state)) return prettify(stateObj.state);
+  if (isEnumValue(stateObj.state)) return prettify(stateObj.state);
   return unit ? `${stateObj.state} ${unit}` : stateObj.state;
 }
 
@@ -1128,10 +1253,479 @@ class EluxCardEditor extends HTMLElement {
   }
 }
 
+/* ------------------------------------------------------------- mini card -- */
+
+// States that count as "nothing going on" by default.
+const DEFAULT_HIDE_STATES = ["OFF", "IDLE", "STOPPED"];
+
+// Preferred temperature sensors, most useful first.
+const TEMPERATURE_KEYS = [
+  "displayfoodprobetemperaturec",
+  "displaytemperaturec",
+  "displaytemperature",
+  "temperature",
+  "temperaturec",
+  "targettemperaturec",
+  "ambienttemperaturec",
+  "ambienttemperature",
+];
+
+function findTemperatureEntity(hass, app) {
+  const candidates = app.entities.filter((id) => {
+    if (!id.startsWith("sensor.")) return false;
+    const st = hass.states[id];
+    return st && st.attributes?.device_class === "temperature" && !isEmptyState(st.state);
+  });
+  if (!candidates.length) return null;
+  for (const key of TEMPERATURE_KEYS) {
+    const hit = candidates.find((id) => entityKey(hass, id) === key);
+    if (hit) return hit;
+  }
+  // Skip diagnostic sensors when there is something better.
+  const primary = candidates.filter((id) => !hass.entities?.[id]?.entity_category);
+  return (primary.length ? primary : candidates)[0];
+}
+
+function prettifyAlert(code) {
+  return prettify(String(code).replace(/^(DISH_ALARM_|ALARM_|ALERT_)/i, ""));
+}
+
+/** Active problems: "problem" binary sensors that are on, plus the alerts sensor's list. */
+function findErrors(hass, app, device) {
+  const errors = [];
+  const seen = new Set();
+  const add = (text, entityId) => {
+    const norm = text.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!text || seen.has(norm)) return;
+    seen.add(norm);
+    errors.push({ text, entityId });
+  };
+  for (const id of app.entities) {
+    const st = hass.states[id];
+    if (!st) continue;
+    if (id.startsWith("binary_sensor.") && st.attributes?.device_class === "problem") {
+      // Remember the key so the same alert from the alerts list is not shown twice.
+      seen.add(entityKey(hass, id).replace(/[^a-z0-9]/g, ""));
+      if (st.state === "on") add(friendlyEntityName(hass, id, device), id);
+    }
+  }
+  for (const id of app.entities) {
+    if (!id.startsWith("sensor.") || entityKey(hass, id) !== "alerts") continue;
+    const list = hass.states[id]?.attributes?.active_alerts;
+    if (Array.isArray(list)) {
+      for (const a of list) {
+        const code = String(a?.code ?? a);
+        const key = code.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if ([...seen].some((k) => k && (k === key || k.endsWith(key)))) continue;
+        add(prettifyAlert(code), id);
+      }
+    }
+  }
+  return errors;
+}
+
+const MINI_STYLE = `
+  :host { display: block; }
+  :host([hidden]) { display: none; }
+  ha-card { overflow: hidden; }
+  .header { padding: 12px 16px 0; font-size: 16px; font-weight: 500; }
+  .list { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; min-height: 32px; }
+  .item ha-icon.dev { color: var(--state-color); --mdc-icon-size: 22px; flex: none; }
+  .name { font-weight: 500; margin-right: 2px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 12px; white-space: nowrap;
+    background: color-mix(in srgb, var(--pill-color, var(--secondary-text-color)) 15%, transparent);
+    color: var(--pill-color, var(--primary-text-color));
+  }
+  .pill ha-icon { --mdc-icon-size: 15px; }
+  .pill.state { --pill-color: var(--state-color); }
+  .pill.time { --pill-color: var(--primary-text-color); }
+  .pill.temp { --pill-color: var(--primary-text-color); }
+  .pill.error { --pill-color: var(--error-color, #db4437); }
+  .empty { padding: 12px 16px; color: var(--secondary-text-color); font-size: 13px; }
+  .s-running { --state-color: var(--success-color, #43a047); }
+  .s-paused  { --state-color: var(--warning-color, #ffa600); }
+  .s-waiting { --state-color: var(--info-color, #039be5); }
+  .s-ready   { --state-color: var(--info-color, #039be5); }
+  .s-done    { --state-color: var(--primary-color, #03a9f4); }
+  .s-alarm   { --state-color: var(--error-color, #db4437); }
+  .s-idle    { --state-color: var(--disabled-text-color, #9e9e9e); }
+  .s-online  { --state-color: var(--state-icon-color, #44739e); }
+  .s-offline { --state-color: var(--error-color, #db4437); }
+`;
+
+class EluxMiniCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._signature = "";
+    this._timer = null;
+    this._visible = undefined;
+  }
+
+  static getConfigElement() {
+    return document.createElement("elux-mini-card-editor");
+  }
+
+  static getStubConfig() {
+    return { show_state: true, show_time_to_end: true, show_temperature: false, show_errors: true };
+  }
+
+  setConfig(config) {
+    if (!config) throw new Error("Invalid configuration");
+    if (config.devices && !Array.isArray(config.devices)) throw new Error("'devices' must be a list");
+    this._config = {
+      show_when: "active",
+      show_state: true,
+      show_time_to_end: true,
+      show_done_at: false,
+      show_temperature: false,
+      show_errors: true,
+      show_offline: false,
+      show_name: true,
+      show_icon: true,
+      hide_states: DEFAULT_HIDE_STATES,
+      offline_icon: "mdi:wifi-off",
+      ...config,
+    };
+    this._signature = "";
+    if (this._hass) this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    const sig = this._computeSignature();
+    if (sig !== this._signature) {
+      this._signature = sig;
+      this._render();
+    }
+  }
+
+  // Set by Home Assistant while the dashboard is being edited / in the card picker.
+  set editMode(v) {
+    this._editMode = v;
+    this._signature = "";
+    if (this._hass) this._render();
+  }
+
+  set preview(v) {
+    this._preview = v;
+    this._signature = "";
+    if (this._hass) this._render();
+  }
+
+  connectedCallback() {
+    this._timer = setInterval(() => {
+      if (this._hasRunningTimer) this._render();
+    }, 30000);
+    // The first render may have happened before the card was attached: tell HA again.
+    if (this._visible !== undefined) {
+      fireEvent(this, "card-visibility-changed", { value: this._visible });
+    }
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
+    this._timer = null;
+  }
+
+  getCardSize() {
+    return this._visible === false ? 0 : 1 + (this._rows || 1);
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 3, rows: "auto" };
+  }
+
+  _deviceConfigs() {
+    const hass = this._hass;
+    const conf = this._config;
+    if (Array.isArray(conf.devices) && conf.devices.length) {
+      return conf.devices.map((d) => (typeof d === "string" ? { device_id: d } : d || {}));
+    }
+    return findElectroluxDevices(hass).map((d) => ({ device_id: d.id }));
+  }
+
+  _computeSignature() {
+    const hass = this._hass;
+    if (!hass || !this._config) return "";
+    const parts = [hass.locale?.language || hass.language, this._editMode, this._preview];
+    for (const dc of this._deviceConfigs()) {
+      parts.push(dc.device_id);
+      for (const id of deviceEntities(hass, dc.device_id)) {
+        const s = hass.states[id];
+        if (s) parts.push(s.state, s.last_changed);
+      }
+    }
+    return parts.join("|");
+  }
+
+  _setVisible(visible) {
+    if (this._visible === visible) return;
+    this._visible = visible;
+    if (visible) this.removeAttribute("hidden");
+    else this.setAttribute("hidden", "");
+    // Lets Home Assistant collapse the card's slot (same event the conditional card uses).
+    fireEvent(this, "card-visibility-changed", { value: visible });
+  }
+
+  _itemFor(dc) {
+    const hass = this._hass;
+    const conf = this._config;
+    const opt = (k) => dc[k] ?? conf[k];
+    const device = hass.devices?.[dc.device_id];
+    if (!device) return null;
+    const app = resolveAppliance(hass, dc.device_id);
+    const offline = isOffline(hass, app);
+    const name = dc.name || deviceName(device);
+    const icon = dc.icon || TYPE_ICONS[applianceType(device)] || "mdi:home-automation";
+    const pills = [];
+    let active = false;
+    let stateClass = "online";
+
+    if (offline) {
+      if (!opt("show_offline") && opt("show_when") !== "always") return null;
+      return {
+        name,
+        icon: opt("offline_icon"),
+        stateClass: "offline",
+        tap: app.connectivity,
+        pills: [`<span class="pill state">${esc(t(hass, "offline"))}</span>`],
+        active: !!opt("show_offline"),
+      };
+    }
+
+    const st = app.state ? hass.states[app.state] : null;
+    const hide = (opt("hide_states") || []).map((s) => String(s).toUpperCase());
+    if (st && !isEmptyState(st.state)) {
+      const norm = String(st.state).toUpperCase().replace(/\s+/g, "_");
+      stateClass = STATE_CLASS[norm] || "online";
+      if (!hide.includes(norm)) active = true;
+      if (opt("show_state")) {
+        pills.push(`<span class="pill state">${esc(formatState(hass, st))}</span>`);
+      }
+    }
+
+    if (opt("show_time_to_end") && app.timeToEnd) {
+      const secs = remainingSeconds(hass, app.timeToEnd);
+      if (secs !== null && secs > 0) {
+        active = true;
+        this._hasRunningTimer = true;
+        let text = formatDuration(secs);
+        if (opt("show_done_at")) {
+          text += ` · ${t(hass, "done_at")} ${formatClock(hass, new Date(Date.now() + secs * 1000))}`;
+        }
+        pills.push(`<span class="pill time"><ha-icon icon="mdi:timer-outline"></ha-icon>${esc(text)}</span>`);
+      }
+    }
+
+    if (opt("show_temperature")) {
+      const tid = dc.temperature_entity || findTemperatureEntity(hass, app);
+      const ts = tid && hass.states[tid];
+      if (ts && !isEmptyState(ts.state)) {
+        pills.push(
+          `<span class="pill temp"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(formatState(hass, ts))}</span>`
+        );
+      }
+    }
+
+    if (opt("show_errors")) {
+      const errors = findErrors(hass, app, device);
+      if (errors.length || stateClass === "alarm") active = true;
+      for (const e of errors) {
+        pills.push(`<span class="pill error"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(e.text)}</span>`);
+      }
+    }
+
+    if (!active && opt("show_when") !== "always") return null;
+    return { name, icon, stateClass, tap: app.state || app.connectivity, pills, active };
+  }
+
+  _render() {
+    const hass = this._hass;
+    const conf = this._config;
+    if (!hass || !conf) return;
+    this._hasRunningTimer = false;
+
+    const items = this._deviceConfigs()
+      .map((dc) => this._itemFor(dc))
+      .filter(Boolean);
+    this._rows = items.length;
+    const editing = !!(this._editMode || this._preview);
+    const visible = items.length > 0 || editing;
+    this._setVisible(visible);
+
+    const list = items.length
+      ? `<div class="list">${items
+          .map(
+            (it) => `
+          <div class="item s-${it.stateClass}" data-more-info="${esc(it.tap || "")}">
+            ${conf.show_icon ? `<ha-icon class="dev" icon="${esc(it.icon)}"></ha-icon>` : ""}
+            ${conf.show_name ? `<span class="name">${esc(it.name)}</span>` : ""}
+            ${it.pills.join("")}
+          </div>`
+          )
+          .join("")}</div>`
+      : `<div class="empty">${esc(t(hass, "mini_none"))}</div>`;
+
+    this.shadowRoot.innerHTML = `
+      <style>${MINI_STYLE}</style>
+      <ha-card>
+        ${conf.title ? `<div class="header">${esc(conf.title)}</div>` : ""}
+        ${list}
+      </ha-card>`;
+    this.shadowRoot.querySelectorAll("[data-more-info]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (el.dataset.moreInfo) fireEvent(this, "hass-more-info", { entityId: el.dataset.moreInfo });
+      });
+    });
+  }
+}
+
+class EluxMiniCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+  }
+
+  async connectedCallback() {
+    await EluxCardEditor.prototype._loadComponents.call(this);
+    this._build();
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    if (this._form) this._form.data = this._data();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    else if (this.isConnected && customElements.get("ha-form")) this._build();
+  }
+
+  _data() {
+    const c = this._config || {};
+    return {
+      title: c.title ?? "",
+      devices: (c.devices || []).map((d) => (typeof d === "string" ? d : d.device_id)),
+      show_when: c.show_when ?? "active",
+      show_state: c.show_state ?? true,
+      show_time_to_end: c.show_time_to_end ?? true,
+      show_done_at: c.show_done_at ?? false,
+      show_temperature: c.show_temperature ?? false,
+      show_errors: c.show_errors ?? true,
+      show_offline: c.show_offline ?? false,
+      show_name: c.show_name ?? true,
+      show_icon: c.show_icon ?? true,
+      hide_states: c.hide_states ?? DEFAULT_HIDE_STATES,
+    };
+  }
+
+  _build() {
+    if (!this._hass || !this._config || this._form) return;
+    const hass = this._hass;
+    const L = (k) => t(hass, k);
+    const form = document.createElement("ha-form");
+    form.hass = hass;
+    form.data = this._data();
+    const states = [
+      "OFF",
+      "IDLE",
+      "STOPPED",
+      "READY_TO_START",
+      "DELAYED_START",
+      "PAUSED",
+      "END_OF_CYCLE",
+    ];
+    form.schema = [
+      { name: "title", selector: { text: {} } },
+      { name: "devices", selector: { device: { multiple: true, filter: { integration: INTEGRATION } } } },
+      {
+        name: "show_when",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "active", label: L("editor_when_active") },
+              { value: "always", label: L("editor_when_always") },
+            ],
+          },
+        },
+      },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "show_state", selector: { boolean: {} } },
+          { name: "show_time_to_end", selector: { boolean: {} } },
+          { name: "show_done_at", selector: { boolean: {} } },
+          { name: "show_temperature", selector: { boolean: {} } },
+          { name: "show_errors", selector: { boolean: {} } },
+          { name: "show_offline", selector: { boolean: {} } },
+          { name: "show_name", selector: { boolean: {} } },
+          { name: "show_icon", selector: { boolean: {} } },
+        ],
+      },
+      {
+        name: "hide_states",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "list",
+            custom_value: true,
+            options: states.map((s) => ({ value: s, label: prettify(s) })),
+          },
+        },
+      },
+    ];
+    form.computeLabel = (s) =>
+      ({
+        title: L("editor_title"),
+        devices: L("editor_mini_devices"),
+        show_when: L("editor_show_when"),
+        show_state: L("editor_show_state"),
+        show_time_to_end: L("editor_show_time"),
+        show_done_at: L("editor_show_done_at"),
+        show_temperature: L("editor_show_temperature"),
+        show_errors: L("editor_show_errors"),
+        show_offline: L("editor_show_offline"),
+        show_name: L("editor_show_name"),
+        show_icon: L("editor_show_icon"),
+        hide_states: L("editor_hide_states"),
+      })[s.name] || s.name;
+    form.addEventListener("value-changed", (ev) => {
+      ev.stopPropagation();
+      const v = ev.detail.value;
+      const next = { ...this._config, ...v };
+      if (!v.title) delete next.title;
+      // Keep per-device objects (name, icon, temperature_entity) that were set in YAML.
+      const old = Object.fromEntries(
+        (this._config.devices || [])
+          .filter((d) => typeof d === "object")
+          .map((d) => [d.device_id, d])
+      );
+      next.devices = (v.devices || []).map((id) => old[id] || id);
+      if (!next.devices.length) delete next.devices;
+      this._config = next;
+      fireEvent(this, "config-changed", { config: next });
+    });
+    this.shadowRoot.innerHTML = "";
+    this.shadowRoot.appendChild(form);
+    this._form = form;
+  }
+}
+
 /* ---------------------------------------------------------- registration -- */
 
 if (!customElements.get("elux-card")) customElements.define("elux-card", EluxCard);
 if (!customElements.get("elux-card-editor")) customElements.define("elux-card-editor", EluxCardEditor);
+if (!customElements.get("elux-mini-card")) customElements.define("elux-mini-card", EluxMiniCard);
+if (!customElements.get("elux-mini-card-editor"))
+  customElements.define("elux-mini-card-editor", EluxMiniCardEditor);
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "elux-card")) {
@@ -1139,6 +1733,15 @@ if (!window.customCards.some((c) => c.type === "elux-card")) {
     type: "elux-card",
     name: "Elux Card",
     description: "Status of Electrolux / AEG appliances from the ha-electrolux integration.",
+    preview: true,
+    documentationURL: "https://github.com/fredrikrudin/Elux-lovelace",
+  });
+}
+if (!window.customCards.some((c) => c.type === "elux-mini-card")) {
+  window.customCards.push({
+    type: "elux-mini-card",
+    name: "Elux Mini Status Card",
+    description: "Compact status of Electrolux / AEG appliances, shown only when something is going on.",
     preview: true,
     documentationURL: "https://github.com/fredrikrudin/Elux-lovelace",
   });

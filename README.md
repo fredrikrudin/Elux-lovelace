@@ -9,7 +9,7 @@ A Lovelace card for Home Assistant that shows the status of appliances connected
 - **Online:** the appliance shows its current state (Running, Paused, Ready to start, End of cycle and so on), plus a live countdown with the time remaining and the estimated finish time.
 - **You choose what to monitor:** pick the appliances and the entities to show for each one in the visual editor.
 
-> **Version 1.1.0.** So far the card has only been tested with a **dishwasher**.
+> **Version 1.2.0.** So far the card has only been tested with a **dishwasher**.
 > Other appliance types (washers, dryers, ovens, AC, fridges, purifiers, robot vacuums …) should
 > work, because the card only uses entities that all ha-electrolux appliances have, but they are
 > untested. Please open an issue if something looks wrong on your appliance.
@@ -86,6 +86,39 @@ Options for each appliance (under `devices`):
 
 Tap an appliance or an entity to open its more-info dialog.
 
+## Mini status card
+
+`custom:elux-mini-card` is a compact card that shows **only the appliances where something is going on**
+(running, paused, finished, an error …), one line each. When every appliance is off or idle, the card
+hides itself. While you edit the dashboard it stays visible and says "No active appliances".
+
+You choose what each line shows: the state, the remaining time (with or without the finish time), the
+temperature and any errors. Errors come from the appliance's "problem" sensors (for example *salt missing*
+or *rinse aid low* on a dishwasher) and from the integration's alerts list.
+
+```yaml
+type: custom:elux-mini-card
+show_state: true
+show_time_to_end: true
+show_done_at: true
+show_temperature: false
+show_errors: true
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | – | Card title |
+| `devices` | list | all appliances | Device IDs, or `{device_id, name, icon, temperature_entity}` |
+| `show_when` | `active` / `always` | `active` | `active` hides inactive appliances (and the card, if none are active) |
+| `show_state` | bool | `true` | State label |
+| `show_time_to_end` | bool | `true` | Remaining time |
+| `show_done_at` | bool | `false` | Finish time next to the remaining time |
+| `show_temperature` | bool | `false` | Temperature (found automatically; set `temperature_entity` per appliance to choose one) |
+| `show_errors` | bool | `true` | Active errors and alerts. An appliance with an error always counts as active |
+| `show_offline` | bool | `false` | Count an offline appliance as active and show it |
+| `show_name` / `show_icon` | bool | `true` | Appliance name and icon |
+| `hide_states` | list | `[OFF, IDLE, STOPPED]` | States that count as inactive, e.g. add `READY_TO_START` or `END_OF_CYCLE` |
+
 ## How it works
 
 ha-electrolux creates one device per appliance. The card finds these entities on each device:
@@ -93,6 +126,8 @@ ha-electrolux creates one device per appliance. The card finds these entities on
 - `binary_sensor.*connectivity_state`: online or offline
 - `sensor.*appliance_state`: the current state
 - `sensor.*time_to_end`: the remaining time (counted down live in the card)
+- `sensor.*alerts` and `binary_sensor.*` with the *problem* device class: errors (mini card)
+- `sensor.*` with the *temperature* device class: temperature (mini card)
 
 The *Electrolux Cloud* service device is ignored. The card is available in English, Swedish, German, French, Spanish, Dutch, Norwegian, Danish,
 Finnish and Polish, and follows the language set in Home Assistant (other languages fall back to English).

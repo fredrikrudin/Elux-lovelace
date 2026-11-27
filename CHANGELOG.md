@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 – 2026-11-27
+
+- New card: **Elux Mini Status Card** (`custom:elux-mini-card`). Shows only the appliances where something is going on, and hides itself when nothing is
+- The mini card lets you choose what to show: state, remaining time, finish time, temperature and errors (problem sensors and alerts list), plus name and icon
+- The mini card lets you choose which states count as inactive, and whether to include offline appliances
+- Fix: numeric values such as temperatures kept their unit on older Home Assistant versions
+
 ## 1.1.0 – 2026-11-26
 
 - New languages: German, French, Spanish, Dutch, Norwegian (Bokmål, also used for Nynorsk), Danish, Finnish and Polish
