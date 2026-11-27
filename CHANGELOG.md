@@ -5,6 +5,8 @@
 - New card: **Elux Mini Status Card** (`custom:elux-mini-card`). Shows only the appliances where something is going on, and hides itself when nothing is
 - The mini card lets you choose what to show: state, remaining time, finish time, temperature and errors (problem sensors and alerts list), plus name and icon
 - The mini card lets you choose which states count as inactive, and whether to include offline appliances
+- Fix: the appliance icon in the main card now takes the colour of its state (for example green while running, red when offline)
+- README: added screenshots of both cards
 - Fix: numeric values such as temperatures kept their unit on older Home Assistant versions
 
 ## 1.1.0 – 2026-11-26

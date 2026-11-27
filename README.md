@@ -5,6 +5,13 @@
 A Lovelace card for Home Assistant that shows the status of appliances connected through the
 [ha-electrolux](https://github.com/TTLucian/ha-electrolux) integration (Electrolux, AEG, Frigidaire and others).
 
+<p>
+  <img src="images/main-light.png" alt="Elux Card, light theme" width="400">
+  <img src="images/main-dark.png" alt="Elux Card, dark theme" width="400">
+</p>
+
+*Screenshots use example data.*
+
 - **Offline:** the appliance gets an offline icon (default `mdi:wifi-off`), a red *Offline* label and the time it was last online.
 - **Online:** the appliance shows its current state (Running, Paused, Ready to start, End of cycle and so on), plus a live countdown with the time remaining and the estimated finish time.
 - **You choose what to monitor:** pick the appliances and the entities to show for each one in the visual editor.
@@ -91,6 +98,11 @@ Tap an appliance or an entity to open its more-info dialog.
 `custom:elux-mini-card` is a compact card that shows **only the appliances where something is going on**
 (running, paused, finished, an error …), one line each. When every appliance is off or idle, the card
 hides itself. While you edit the dashboard it stays visible and says "No active appliances".
+
+<p>
+  <img src="images/mini-light.png" alt="Elux Mini Status Card, light theme" width="400">
+  <img src="images/mini-dark.png" alt="Elux Mini Status Card, dark theme" width="400">
+</p>
 
 You choose what each line shows: the state, the remaining time (with or without the finish time), the
 temperature and any errors. Errors come from the appliance's "problem" sensors (for example *salt missing*

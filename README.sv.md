@@ -5,6 +5,13 @@
 Ett Lovelace-kort för Home Assistant som visar status för apparater som är anslutna via integrationen
 [ha-electrolux](https://github.com/TTLucian/ha-electrolux) (Electrolux, AEG, Frigidaire m.fl.).
 
+<p>
+  <img src="images/main-light.png" alt="Elux Card, ljust tema" width="400">
+  <img src="images/main-dark.png" alt="Elux Card, mörkt tema" width="400">
+</p>
+
+*Skärmbilderna visar exempeldata.*
+
 - **Offline:** apparaten visas med en offline-ikon (standard `mdi:wifi-off`), en röd etikett *Offline* och när den senast var online.
 - **Online:** apparaten visar sin aktuella status (Kör, Pausad, Redo att starta, Klar …) och en levande nedräkning av kvarvarande tid med beräknad sluttid.
 - **Du väljer vad som ska övervakas:** välj apparater och vilka entiteter som ska visas för varje apparat i den visuella editorn.
@@ -47,6 +54,11 @@ devices:
 `custom:elux-mini-card` är ett kompakt kort som **bara visar apparater där något pågår** (kör, pausad, klar,
 fel …), en rad per apparat. När alla apparater är avstängda eller inaktiva döljer sig kortet. När du redigerar
 instrumentpanelen syns det ändå, med texten "Inga aktiva apparater".
+
+<p>
+  <img src="images/mini-light.png" alt="Elux Mini Status Card, ljust tema" width="400">
+  <img src="images/mini-dark.png" alt="Elux Mini Status Card, mörkt tema" width="400">
+</p>
 
 Du väljer vad varje rad visar: status, återstående tid (med eller utan sluttid), temperatur och fel. Fel
 hämtas från apparatens problem-sensorer (t.ex. *salt saknas* eller *spolglans låg* på en diskmaskin) och från

@@ -622,10 +622,10 @@ const CARD_STYLE = `
     line-height: 1.4;
   }
   .devices { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .device { --state-color: var(--state-icon-color, var(--paper-item-icon-color, #44739e)); }
   .device + .device { border-top: 1px solid var(--divider-color); padding-top: 12px; }
   .row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
   .icon-wrap {
-    --state-color: var(--state-icon-color, var(--paper-item-icon-color, #44739e));
     flex: none; width: 42px; height: 42px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, var(--state-color) 18%, transparent);

@@ -5,6 +5,8 @@
 - Nytt kort: **Elux Mini Status Card** (`custom:elux-mini-card`). Visar bara apparater där något pågår och döljer sig när inget händer
 - I minikortet väljer du vad som visas: status, återstående tid, sluttid, temperatur och fel (problem-sensorer och larmlista), samt namn och ikon
 - I minikortet väljer du vilka statusar som räknas som inaktiva och om apparater som är offline ska tas med
+- Rättning: apparatikonen i huvudkortet får nu samma färg som statusen (t.ex. grön när den kör, röd när den är offline)
+- README: skärmbilder av båda korten
 - Rättning: numeriska värden som temperaturer behåller sin enhet i äldre versioner av Home Assistant
 
 ## 1.1.0 – 2026-11-26
