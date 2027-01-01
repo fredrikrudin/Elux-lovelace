@@ -1,5 +1,20 @@
 # Ändringslogg
 
+## 1.3.0 – 2027-01-01
+
+- Fungerar med den **officiella Electrolux-integrationen** (HA 2026.12+, domän `electrolux`) och med **Electrolux Custom** (domän `electrolux_custom`). Tidigare hittade kortet inte status, anslutning och återstående tid i den officiella integrationen, och visade därför "Online" och en allmän ikon
+- Ny **nedräkning**: en förloppsring runt apparatikonen och en återstående tid som tickar varje sekund, med sluttid. Den blinkar när apparaten är pausad och använder *Slutar* (End at) eller *Återstående tid* (Time left)
+- Ny **logik**: luckan öppen under körning (fel), luckan öppen vid fördröjd start, anslutningen tappad under ett program, klar – dags att tömma. En diskmaskinslucka som öppnas i slutet av programmet för att vädra visas som vädring
+- Nytt **användningshistogram**: drifttimmar eller körningar per dag de senaste 3–31 dagarna, från Home Assistants historik
+- **Linjerade ikoner**: allt står i en ikonkolumn. Entiteterna sorteras i logisk ordning, och entiteter som redan visas överst döljs (`sort_entities`, `hide_redundant`)
+- Raden för luckan blir grön när luckan är stängd under ett program och röd när den är öppen
+- Apparattypen gissas också från entiteterna och enhetens namn (t.ex. *Diskmaskin*), för ikonen och logiken
+- Editorn visar ett tips när ingen entitet för *Återstående tid* eller *Slutar* hittas. I den officiella integrationen är de avaktiverade från början
+- Minikortet: tickande nedräkning med en liten förloppsindikator, och samma logik
+- Snabbare: korten ritas bara om när någon av deras entiteter ändras, apparatsökningar cachas, och en gemensam timer driver alla nedräkningar
+- Tog bort inställningen `total_seconds` per apparat; programmets längd räknas nu ut automatiskt
+- Nya texter på alla 10 språk
+
 ## 1.2.0 – 2026-11-27
 
 - Nytt kort: **Elux Mini Status Card** (`custom:elux-mini-card`). Visar bara apparater där något pågår och döljer sig när inget händer
