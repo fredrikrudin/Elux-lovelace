@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 – 2027-01-01
+
+- When an appliance is offline, all its entities are hidden, because their values are only what the appliance last reported. This also stops the door logic (for example venting) from being shown for an offline appliance
+- Removed the `show_entities_when_offline` option
+
 ## 1.3.0 – 2027-01-01
 
 - Works with the **official Electrolux integration** (HA 2026.12+, domain `electrolux`) and with **Electrolux Custom** (domain `electrolux_custom`). Before, the card did not find the state, connection and time-left entities of the official integration, so it showed "Online" and a generic icon

@@ -24,10 +24,10 @@ märken inom Electrolux-koncernen. Korten fungerar med båda integrationerna:
 - **Användningshistogram:** drifttimmar (eller antal körningar) per dag de senaste 7 dagarna, från Home Assistants historik.
 - **Prydlig layout:** alla ikoner står i en kolumn, entiteterna kommer i logisk ordning (program, fas,
   lucka, temperatur …) och entiteter som redan visas överst (status, anslutning, återstående tid) döljs.
-- **Offline:** apparaten visas med en offline-ikon, en röd etikett *Offline* och när den senast var online.
+- **Offline:** apparaten visas med en offline-ikon, en röd etikett *Offline* och när den senast var online. Entiteterna döljs, eftersom deras värden inte går att kontrollera när apparaten är offline.
 - **Du väljer vad som visas:** välj apparater och entiteter för var och en i den visuella editorn.
 
-> **Version 1.3.0.** Kortet är hittills bara testat med en **diskmaskin**. Andra apparattyper
+> **Version 1.3.1.** Kortet är hittills bara testat med en **diskmaskin**. Andra apparattyper
 > (tvätt, tork, ugn, AC, kyl, luftrenare, robotdammsugare …) bör fungera men är otestade.
 > Skapa gärna ett issue om något ser fel ut för din apparat.
 

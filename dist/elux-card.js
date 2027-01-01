@@ -9,7 +9,7 @@
  *  - custom:elux-mini-card  one compact line per appliance, only while something is going on
  */
 
-const CARD_VERSION = "1.3.0";
+const CARD_VERSION = "1.3.1";
 
 console.info(
   `%c ELUX-CARD %c ${CARD_VERSION} `,
@@ -1359,7 +1359,6 @@ const CARD_STYLE = `
   .entity.bad .eicon, .entity.bad .evalue { color: var(--error-color, #db4437); font-weight: 500; }
   .entity.vent .eicon, .entity.vent .evalue { color: var(--info-color, #039be5); }
   .entity.dim { opacity: 0.55; }
-  .offline .entities { opacity: 0.5; }
 
   .hist { margin: 10px 0 0 calc(var(--ic) + var(--gap)); }
   .hist-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--secondary-text-color); margin-bottom: 2px; }
@@ -1387,7 +1386,6 @@ const CARD_DEFAULTS = {
   show_histogram: true,
   histogram_days: 7,
   histogram_metric: "hours",
-  show_entities_when_offline: false,
   hide_unknown: false,
   compact: false,
   offline_icon: "mdi:wifi-off",
@@ -1609,8 +1607,8 @@ class EluxCard extends EluxBase {
 
     const icon = offline ? dc.offline_icon || conf.offline_icon : typeIcon;
     const notes = opt("show_warnings") ? renderNotes(applianceNotes(hass, app, device, offline)) : "";
-    const showEntities = !offline || opt("show_entities_when_offline");
-    const entities = showEntities ? this._renderEntities(dc, device, app, state, !!cd) : "";
+    // Offline: the values are only what the appliance last reported, so show none of them.
+    const entities = offline ? "" : this._renderEntities(dc, device, app, state, !!cd);
 
     let hist = "";
     if (opt("show_histogram") && app.state && !offline) {
@@ -1825,7 +1823,6 @@ class EluxCardEditor extends HTMLElement {
         histogram_metric: c.histogram_metric,
         sort_entities: c.sort_entities,
         hide_redundant: c.hide_redundant,
-        show_entities_when_offline: c.show_entities_when_offline,
         hide_unknown: c.hide_unknown,
         compact: c.compact,
         offline_icon: c.offline_icon,
@@ -1847,7 +1844,6 @@ class EluxCardEditor extends HTMLElement {
                 bool("show_warnings"),
                 bool("sort_entities"),
                 bool("hide_redundant"),
-                bool("show_entities_when_offline"),
                 bool("hide_unknown"),
                 bool("compact"),
                 { name: "offline_icon", selector: { icon: {} } },
@@ -1894,7 +1890,6 @@ class EluxCardEditor extends HTMLElement {
         histogram_metric: L("editor_histogram_metric"),
         sort_entities: L("editor_sort"),
         hide_redundant: L("editor_hide_redundant"),
-        show_entities_when_offline: L("editor_show_offline_entities"),
         hide_unknown: L("editor_hide_unknown"),
         compact: L("editor_compact"),
         offline_icon: L("editor_offline_icon"),

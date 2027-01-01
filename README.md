@@ -24,10 +24,10 @@ Electrolux Group appliances. They work with both integrations:
 - **Usage histogram:** running hours (or number of cycles) per day for the last 7 days, from Home Assistant's history.
 - **Tidy layout:** all icons line up in one column, the entities come in a logical order (program, phase,
   door, temperature …), and entities already shown at the top (state, connection, time left) are hidden.
-- **Offline:** the appliance gets an offline icon, a red *Offline* label and the time it was last online.
+- **Offline:** the appliance gets an offline icon, a red *Offline* label and the time it was last online. Its entities are hidden, because their values can't be checked while the appliance is offline.
 - **You choose what to show:** pick the appliances and the entities for each one in the visual editor.
 
-> **Version 1.3.0.** So far the card has only been tested with a **dishwasher**. Other appliance types
+> **Version 1.3.1.** So far the card has only been tested with a **dishwasher**. Other appliance types
 > (washers, dryers, ovens, AC, fridges, purifiers, robot vacuums …) should work, but are untested.
 > Please open an issue if something looks wrong on your appliance.
 
@@ -97,7 +97,6 @@ devices:
 | `show_histogram` | bool | `true` | Show the usage histogram |
 | `histogram_days` | number | `7` | Number of days in the histogram (3–31) |
 | `histogram_metric` | `hours` / `cycles` | `hours` | Show running hours or number of cycles per day |
-| `show_entities_when_offline` | bool | `false` | Keep showing the chosen entities (dimmed) when the appliance is offline |
 | `hide_unknown` | bool | `false` | Hide chosen entities that have no value |
 | `compact` | bool | `false` | Smaller layout |
 | `offline_icon` | icon | `mdi:wifi-off` | Icon shown for an offline appliance |

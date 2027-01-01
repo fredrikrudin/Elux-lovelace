@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 1.3.1 – 2027-01-01
+
+- När en apparat är offline döljs alla dess entiteter, eftersom värdena bara är det apparaten senast rapporterade. Då visas inte heller logiken för luckan (t.ex. vädring) för en apparat som är offline
+- Tog bort inställningen `show_entities_when_offline`
+
 ## 1.3.0 – 2027-01-01
 
 - Fungerar med den **officiella Electrolux-integrationen** (HA 2026.12+, domän `electrolux`) och med **Electrolux Custom** (domän `electrolux_custom`). Tidigare hittade kortet inte status, anslutning och återstående tid i den officiella integrationen, och visade därför "Online" och en allmän ikon
